@@ -1,0 +1,6 @@
+/* NFlixLike add-on: Hide titles under posters on Home
+   Artwork-first rows. Titles still show on hover via the tooltip and on
+   library / detail pages. */
+.homeSectionsContainer .cardFooter:not(.cardFooter-vibrant) .cardText-secondary { display: none !important; }
+.homeSectionsContainer .overflowPortraitCard .cardFooter,
+.homeSectionsContainer .portraitCard .cardFooter { display: none !important; }

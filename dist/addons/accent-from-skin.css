@@ -1,0 +1,17 @@
+/* NFlixLike for Jellyfin — add-on accent-from-skin — v1.0.0
+   https://github.com/likeBloodMoon/jellyfin-nflixlike
+   Paste into Dashboard → Branding → Custom CSS (or Settings → Display → Custom CSS). */
+
+/* NFlixLike add-on: Accent-only
+   Use this ON ITS OWN (no core layer) on top of any built-in or third-party
+   theme to recolour just the accent. Edit the two colours below. */
+html:root {
+  --jf-palette-primary-main: #22d3ee;
+  --jf-palette-primary-mainChannel: 34 211 238;
+  --jf-palette-primary-dark: #0e9fb8;
+  --jf-palette-primary-contrastText: #031318;
+  --jf-palette-secondary-main: #22d3ee;
+  --jf-palette-secondary-mainChannel: 34 211 238;
+  --jf-palette-secondary-dark: #0e9fb8;
+  --jf-palette-secondary-contrastText: #031318;
+}

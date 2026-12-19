@@ -1,0 +1,13 @@
+/* Midnight — true-black (OLED friendly) with a calm blue accent. */
+:root {
+  --nf-accent: #60a5fa;
+  --nf-accent-dark: #2f7fe0;
+  --nf-accent-2: #818cf8;
+  --nf-on-accent: #020817;
+  --nf-bg: #000000;
+  --nf-surface: #0c0d12;
+  --nf-text: #f4f4f5;
+  --nf-text-dim: #a1a1aa;
+  --nf-glow-1: #1e3a8a;
+  --nf-glow-2: #312e81;
+}

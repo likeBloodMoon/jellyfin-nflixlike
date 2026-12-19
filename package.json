@@ -1,0 +1,18 @@
+{
+  "name": "jellyfin-nflixlike",
+  "version": "1.0.0",
+  "description": "A family of cinematic, streaming-app style skins for the Jellyfin web client.",
+  "homepage": "https://github.com/likeBloodMoon/jellyfin-nflixlike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test tests/static.test.mjs",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "dev:server": "bash scripts/dev-server.sh"
+  },
+  "devDependencies": {
+    "css-tree": "^3.1.0"
+  },
+  "engines": { "node": ">=20" }
+}

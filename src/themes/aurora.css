@@ -1,0 +1,13 @@
+/* Aurora — emerald + sky on a deep green-black. */
+:root {
+  --nf-accent: #34d399;
+  --nf-accent-dark: #10a374;
+  --nf-accent-2: #38bdf8;
+  --nf-on-accent: #03140d;
+  --nf-bg: #06100e;
+  --nf-surface: #0e1b18;
+  --nf-text: #eefaf5;
+  --nf-text-dim: #a3b8b0;
+  --nf-glow-1: #10b981;
+  --nf-glow-2: #38bdf8;
+}

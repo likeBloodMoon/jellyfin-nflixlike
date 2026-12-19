@@ -1,0 +1,13 @@
+/* Slate — neutral graphite, near-white accent. Minimal and distraction-free. */
+:root {
+  --nf-accent: #e2e8f0;
+  --nf-accent-dark: #b8c2d0;
+  --nf-accent-2: #94a3b8;
+  --nf-on-accent: #0f172a;
+  --nf-bg: #0b0d12;
+  --nf-surface: #161a22;
+  --nf-text: #f8fafc;
+  --nf-text-dim: #a0a8b8;
+  --nf-glow-1: #334155;
+  --nf-glow-2: #1e293b;
+}

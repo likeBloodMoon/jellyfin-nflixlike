@@ -1,0 +1,13 @@
+/* Ember — warm amber + orange on charcoal. Cozy movie-night vibe. */
+:root {
+  --nf-accent: #f59e0b;
+  --nf-accent-dark: #c67d06;
+  --nf-accent-2: #f97316;
+  --nf-on-accent: #1a0f00;
+  --nf-bg: #0d0906;
+  --nf-surface: #1a130d;
+  --nf-text: #fbf6f0;
+  --nf-text-dim: #bfb1a3;
+  --nf-glow-1: #f97316;
+  --nf-glow-2: #f59e0b;
+}

@@ -80,15 +80,25 @@ for _ in $(seq 1 120); do
 done; echo; sleep 3
 
 H='Content-Type: application/json'
+# curl with retries: on first start Jellyfin answers once, then briefly returns to
+# its "loading" state (HTTP 503) while it finishes initialising.
+req() {
+  local out
+  for _ in $(seq 1 30); do
+    if out=$(curl -sSf "$@" 2>&1); then printf '%s' "$out"; return 0; fi
+    sleep 2
+  done
+  echo "request failed: curl $* -> $out" >&2; return 1
+}
 AUTH='MediaBrowser Client="nflixlike-dev", Device="cli", DeviceId="nflixlike-dev", Version="1.0"'
-INFO=$(curl -sf "$B/System/Info/Public")
+INFO=$(req "$B/System/Info/Public")
 if [[ "$(tr -d ' ' <<<"$INFO")" == *'tartupWizardCompleted":false'* ]]; then
   sleep 3
-  curl -sf -X POST "$B/Startup/Configuration" -H "$H" -d '{"UICulture":"en-US","MetadataCountryCode":"US","PreferredMetadataLanguage":"en"}'
-  curl -sf "$B/Startup/User" >/dev/null
-  curl -sf -X POST "$B/Startup/User" -H "$H" -d '{"Name":"demo","Password":"demo"}'
-  curl -sf -X POST "$B/Startup/RemoteAccess" -H "$H" -d '{"EnableRemoteAccess":true,"EnableAutomaticPortMapping":false}'
-  curl -sf -X POST "$B/Startup/Complete"
+  req -X POST "$B/Startup/Configuration" -H "$H" -d '{"UICulture":"en-US","MetadataCountryCode":"US","PreferredMetadataLanguage":"en"}'
+  req "$B/Startup/User" >/dev/null
+  req -X POST "$B/Startup/User" -H "$H" -d '{"Name":"demo","Password":"demo"}'
+  req -X POST "$B/Startup/RemoteAccess" -H "$H" -d '{"EnableRemoteAccess":true,"EnableAutomaticPortMapping":false}'
+  req -X POST "$B/Startup/Complete"
 fi
 # Jellyfin can briefly refuse logins right after the wizard finishes: retry.
 TOK=""
@@ -99,10 +109,10 @@ for _ in $(seq 1 30); do
 done
 [[ -n "$TOK" ]] || { echo "could not log in to Jellyfin" >&2; exit 1; }
 A="Authorization: $AUTH, Token=\"$TOK\""
-FOLDERS=$(curl -sf "$B/Library/VirtualFolders" -H "$A")
+FOLDERS=$(req "$B/Library/VirtualFolders" -H "$A")
 if [[ "$FOLDERS" != *Movies* ]]; then
-  curl -sf -X POST "$B/Library/VirtualFolders?name=Movies&collectionType=movies&refreshLibrary=false" -H "$A" -H "$H" -d '{"LibraryOptions":{"PathInfos":[{"Path":"/media/movies"}]}}'
-  curl -sf -X POST "$B/Library/VirtualFolders?name=Shows&collectionType=tvshows&refreshLibrary=true" -H "$A" -H "$H" -d '{"LibraryOptions":{"PathInfos":[{"Path":"/media/shows"}]}}'
+  req -X POST "$B/Library/VirtualFolders?name=Movies&collectionType=movies&refreshLibrary=false" -H "$A" -H "$H" -d '{"LibraryOptions":{"PathInfos":[{"Path":"/media/movies"}]}}'
+  req -X POST "$B/Library/VirtualFolders?name=Shows&collectionType=tvshows&refreshLibrary=true" -H "$A" -H "$H" -d '{"LibraryOptions":{"PathInfos":[{"Path":"/media/shows"}]}}'
 fi
 echo -n "scanning library"
 for _ in $(seq 1 60); do
@@ -110,7 +120,7 @@ for _ in $(seq 1 60); do
   [[ "$n" -ge 24 ]] && break; echo -n .; sleep 2
 done; echo
 # Partially watch a few items so "Continue Watching" shows up
-USER_ID=$(curl -sf "$B/Users/Me" -H "$A" | python3 -c 'import sys,json;print(json.load(sys.stdin)["Id"])')
+USER_ID=$(req "$B/Users/Me" -H "$A" | python3 -c 'import sys,json;print(json.load(sys.stdin)["Id"])')
 for id in $(curl -sf "$B/Items?Recursive=true&IncludeItemTypes=Movie,Episode&Limit=5&userId=$USER_ID" -H "$A" | python3 -c 'import sys,json;[print(i["Id"]) for i in json.load(sys.stdin)["Items"]]'); do
   curl -sf -X POST "$B/UserItems/$id/UserData?userId=$USER_ID" -H "$A" -H "$H" -d '{"PlaybackPositionTicks":30000000,"IsFavorite":true}' >/dev/null
 done

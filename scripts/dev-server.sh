@@ -84,7 +84,14 @@ if curl -sf "$B/System/Info/Public" | grep -qi "\"startupWizardCompleted\":false
   curl -sf -X POST "$B/Startup/RemoteAccess" -H "$H" -d '{"EnableRemoteAccess":true,"EnableAutomaticPortMapping":false}'
   curl -sf -X POST "$B/Startup/Complete"
 fi
-TOK=$(curl -sf -X POST "$B/Users/AuthenticateByName" -H "$H" -H "Authorization: $AUTH" -d '{"Username":"demo","Pw":"demo"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["AccessToken"])')
+# Jellyfin can briefly refuse logins right after the wizard finishes: retry.
+TOK=""
+for _ in $(seq 1 30); do
+  TOK=$(curl -sf -X POST "$B/Users/AuthenticateByName" -H "$H" -H "Authorization: $AUTH" -d '{"Username":"demo","Pw":"demo"}' \
+    | python3 -c 'import sys,json;print(json.load(sys.stdin)["AccessToken"])' 2>/dev/null) && [[ -n "$TOK" ]] && break
+  sleep 2
+done
+[[ -n "$TOK" ]] || { echo "could not log in to Jellyfin" >&2; exit 1; }
 A="Authorization: $AUTH, Token=\"$TOK\""
 if ! curl -sf "$B/Library/VirtualFolders" -H "$A" | grep -q Movies; then
   curl -sf -X POST "$B/Library/VirtualFolders?name=Movies&collectionType=movies&refreshLibrary=false" -H "$A" -H "$H" -d '{"LibraryOptions":{"PathInfos":[{"Path":"/media/movies"}]}}'

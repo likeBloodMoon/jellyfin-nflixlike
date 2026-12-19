@@ -72,11 +72,17 @@ docker rm -f "$NAME" >/dev/null 2>&1 || true
 docker run -d --name "$NAME" --network host \
   -v "$DATA/config:/config" -v "$DATA/cache:/cache" -v "$DATA/media:/media:ro" "$IMAGE" >/dev/null
 echo -n "waiting for Jellyfin"
-for _ in $(seq 1 120); do curl -sf "$B/System/Info/Public" 2>/dev/null | grep -qi startupwizardcompleted && break; echo -n .; sleep 2; done; echo; sleep 3
+# (capture first: "curl | grep -q" can fail under pipefail when grep exits early)
+INFO=""
+for _ in $(seq 1 120); do
+  INFO=$(curl -sf "$B/System/Info/Public" 2>/dev/null || true)
+  [[ "$INFO" == *[Ss]tartupWizardCompleted* ]] && break; echo -n .; sleep 2
+done; echo; sleep 3
 
 H='Content-Type: application/json'
 AUTH='MediaBrowser Client="nflixlike-dev", Device="cli", DeviceId="nflixlike-dev", Version="1.0"'
-if curl -sf "$B/System/Info/Public" | grep -qi "\"startupWizardCompleted\":false"; then
+INFO=$(curl -sf "$B/System/Info/Public")
+if [[ "$(tr -d ' ' <<<"$INFO")" == *'tartupWizardCompleted":false'* ]]; then
   sleep 3
   curl -sf -X POST "$B/Startup/Configuration" -H "$H" -d '{"UICulture":"en-US","MetadataCountryCode":"US","PreferredMetadataLanguage":"en"}'
   curl -sf "$B/Startup/User" >/dev/null
@@ -93,7 +99,8 @@ for _ in $(seq 1 30); do
 done
 [[ -n "$TOK" ]] || { echo "could not log in to Jellyfin" >&2; exit 1; }
 A="Authorization: $AUTH, Token=\"$TOK\""
-if ! curl -sf "$B/Library/VirtualFolders" -H "$A" | grep -q Movies; then
+FOLDERS=$(curl -sf "$B/Library/VirtualFolders" -H "$A")
+if [[ "$FOLDERS" != *Movies* ]]; then
   curl -sf -X POST "$B/Library/VirtualFolders?name=Movies&collectionType=movies&refreshLibrary=false" -H "$A" -H "$H" -d '{"LibraryOptions":{"PathInfos":[{"Path":"/media/movies"}]}}'
   curl -sf -X POST "$B/Library/VirtualFolders?name=Shows&collectionType=tvshows&refreshLibrary=true" -H "$A" -H "$H" -d '{"LibraryOptions":{"PathInfos":[{"Path":"/media/shows"}]}}'
 fi

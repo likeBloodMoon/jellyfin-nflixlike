@@ -1,0 +1,538 @@
+/* NFlixLike for Jellyfin — cinestream — v1.0.0
+   https://github.com/likeBloodMoon/jellyfin-nflixlike
+   Paste into Dashboard → Branding → Custom CSS (or Settings → Display → Custom CSS). */
+
+/* CineStream — cyan + violet on deep navy. The original NFlixLike look. */
+:root {
+  --nf-accent: #22d3ee;
+  --nf-accent-dark: #0e9fb8;
+  --nf-accent-2: #7c5cff;
+  --nf-on-accent: #031318;
+  --nf-bg: #070912;
+  --nf-surface: #111726;
+  --nf-text: #f2f5fa;
+  --nf-text-dim: #aab4c8;
+  --nf-glow-1: #7c5cff;
+  --nf-glow-2: #22d3ee;
+  /* generated channel values */
+  --nf-accent-rgb: 34 211 238;
+  --nf-accent-dark-rgb: 14 159 184;
+  --nf-accent-2-rgb: 124 92 255;
+  --nf-on-accent-rgb: 3 19 24;
+  --nf-bg-rgb: 7 9 18;
+  --nf-surface-rgb: 17 23 38;
+  --nf-text-rgb: 242 245 250;
+  --nf-text-dim-rgb: 170 180 200;
+  --nf-glow-1-rgb: 124 92 255;
+  --nf-glow-2-rgb: 34 211 238;
+}
+
+/* =====================================================================
+   NFlixLike core layer
+   Shared by every skin. A skin only defines the --nf-* palette; the
+   build step adds matching "-rgb" channel variables (e.g. --nf-accent-rgb).
+
+   Strategy
+   1. Feed the palette into Jellyfin's own --jf-palette-* variables, so the
+      stock web UI *and* the MUI dashboard pick the colours up natively.
+   2. Layer a cinematic look on top using only class names that exist in
+      jellyfin-web 10.10 → 12.x. No layout rewrites, no forced sizes.
+
+   Built-in display theme: use "Dark" (Settings → Display → Theme).
+   ===================================================================== */
+
+:root {
+  --nf-radius: 12px;
+  --nf-radius-sm: 8px;
+  --nf-radius-pill: 999px;
+  --nf-ease: cubic-bezier(.2, .8, .2, 1);
+  --nf-fast: 180ms;
+  --nf-blur: 18px;
+  --nf-border: rgb(255 255 255 / .09);
+  --nf-border-strong: rgb(255 255 255 / .16);
+  --nf-shadow: 0 18px 60px rgb(0 0 0 / .55);
+  --nf-shadow-soft: 0 8px 28px rgb(0 0 0 / .4);
+}
+
+/* ---------------------------------------------------------------------
+   1. Palette bridge  (html:root beats MUI's injected ":root" rule)
+   --------------------------------------------------------------------- */
+html:root {
+  --jf-palette-primary-main: var(--nf-accent);
+  --jf-palette-primary-light: var(--nf-accent);
+  --jf-palette-primary-dark: var(--nf-accent-dark);
+  --jf-palette-primary-mainChannel: var(--nf-accent-rgb);
+  --jf-palette-primary-darkChannel: var(--nf-accent-dark-rgb);
+  --jf-palette-primary-contrastText: var(--nf-on-accent);
+  --jf-palette-primary-contrastTextChannel: var(--nf-on-accent-rgb);
+
+  --jf-palette-secondary-main: var(--nf-accent);
+  --jf-palette-secondary-light: var(--nf-accent);
+  --jf-palette-secondary-dark: var(--nf-accent-dark);
+  --jf-palette-secondary-mainChannel: var(--nf-accent-rgb);
+  --jf-palette-secondary-darkChannel: var(--nf-accent-dark-rgb);
+  --jf-palette-secondary-contrastText: var(--nf-on-accent);
+  --jf-palette-secondary-contrastTextChannel: var(--nf-on-accent-rgb);
+
+  --jf-palette-background-default: var(--nf-bg);
+  --jf-palette-background-defaultChannel: var(--nf-bg-rgb);
+  --jf-palette-background-paper: var(--nf-surface);
+  --jf-palette-background-paperChannel: var(--nf-surface-rgb);
+
+  --jf-palette-text-primary: var(--nf-text);
+  --jf-palette-text-primaryChannel: var(--nf-text-rgb);
+  --jf-palette-text-secondary: var(--nf-text-dim);
+  --jf-palette-text-secondaryChannel: var(--nf-text-dim-rgb);
+
+  --jf-palette-AppBar-defaultBg: rgb(var(--nf-bg-rgb) / .78);
+  --jf-palette-AppBar-darkBg: rgb(var(--nf-bg-rgb) / .78);
+  --jf-palette-AppBar-transparentBg: transparent;
+  --jf-palette-divider: var(--nf-border);
+  --jf-palette-FilledInput-bg: rgb(255 255 255 / .06);
+  --jf-palette-FilledInput-borderColor: var(--nf-border-strong);
+  --jf-palette-Button-inheritContainedBg: rgb(255 255 255 / .1);
+  --jf-palette-Button-inheritContainedHoverBg: rgb(255 255 255 / .18);
+  --jf-palette-SnackbarContent-bg: var(--nf-surface);
+  --jf-palette-SnackbarContent-color: var(--nf-text);
+
+  --jf-card-borderRadius: var(--nf-radius);
+}
+
+/* ---------------------------------------------------------------------
+   2. Canvas
+   --------------------------------------------------------------------- */
+html,
+.backgroundContainer {
+  background-color: var(--nf-bg) !important;
+  background-image:
+    radial-gradient(1100px 800px at 8% -10%, rgb(var(--nf-glow-1-rgb) / .16), transparent 60%),
+    radial-gradient(900px 700px at 100% 10%, rgb(var(--nf-glow-2-rgb) / .10), transparent 55%) !important;
+  background-attachment: fixed !important;
+}
+
+/* When an item backdrop is showing, let it breathe but keep text legible */
+.backgroundContainer.withBackdrop {
+  background-color: transparent !important;
+  background-image: linear-gradient(180deg, rgb(var(--nf-bg-rgb) / .3) 0%, rgb(var(--nf-bg-rgb) / .7) 45%, rgb(var(--nf-bg-rgb) / .95) 85%) !important;
+  opacity: 1 !important;
+}
+
+html { color: var(--nf-text-dim); }
+
+/* Admin dashboard / settings pages use the solid background */
+.noBackdropTransparency .detailPageWrapperContainer {
+  background: var(--nf-bg) !important;
+}
+
+::selection { background: rgb(var(--nf-accent-rgb) / .35); color: var(--nf-text); }
+
+/* ---------------------------------------------------------------------
+   3. Header (glass bar)
+   --------------------------------------------------------------------- */
+.skinHeader-withBackground,
+.skinHeader-blurred {
+  background-color: rgb(var(--nf-bg-rgb) / .72) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--nf-border);
+  -webkit-backdrop-filter: saturate(150%) blur(var(--nf-blur));
+  backdrop-filter: saturate(150%) blur(var(--nf-blur));
+  box-shadow: 0 6px 24px rgb(0 0 0 / .25);
+}
+
+/* Over artwork (detail pages) the header fades out instead of a hard bar */
+.skinHeader.semiTransparent {
+  background: linear-gradient(180deg, rgb(0 0 0 / .65), transparent) !important;
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+/* Optional JS (js/nflixlike.js): transparent header at the top of Home,
+   solid once you scroll — the streaming-app look. */
+html.nf-js.nf-route-home:not(.nf-scrolled) .skinHeader-withBackground {
+  background-color: transparent !important;
+  background-image: linear-gradient(180deg, rgb(0 0 0 / .6), transparent) !important;
+  border-bottom-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.skinHeader { transition: background-color var(--nf-fast) var(--nf-ease), box-shadow var(--nf-fast) var(--nf-ease); }
+
+.pageTitle { color: var(--nf-text) !important; font-weight: 600; }
+
+/* Header tabs (Home / Favorites, library tabs) — accent underline */
+.emby-tab-button {
+  font-weight: 500;
+  letter-spacing: .01em;
+  border-radius: var(--nf-radius-sm);
+}
+.emby-tab-button-active {
+  color: var(--nf-text) !important;
+  box-shadow: inset 0 -3px 0 var(--nf-accent);
+}
+
+/* Header icon buttons */
+.headerButton:hover,
+.headerRight .paper-icon-button-light:hover {
+  background-color: rgb(255 255 255 / .08) !important;
+  color: var(--nf-text) !important;
+}
+
+/* ---------------------------------------------------------------------
+   4. Side drawer
+   --------------------------------------------------------------------- */
+.mainDrawer {
+  background-color: rgb(var(--nf-bg-rgb) / .92) !important;
+  border-right: 1px solid var(--nf-border);
+  -webkit-backdrop-filter: blur(var(--nf-blur));
+  backdrop-filter: blur(var(--nf-blur));
+}
+.navMenuOption {
+  border-radius: var(--nf-radius-sm);
+  margin: 2px 8px;
+  transition: background-color var(--nf-fast) var(--nf-ease);
+}
+.navMenuOption-selected {
+  background: rgb(var(--nf-accent-rgb) / .16) !important;
+  color: var(--nf-text) !important;
+  box-shadow: inset 3px 0 0 var(--nf-accent);
+}
+.navMenuOption-selected .navMenuOptionIcon { color: var(--nf-accent); }
+.sidebarHeader { color: var(--nf-text-dim); letter-spacing: .08em; text-transform: uppercase; font-size: .78em; }
+
+/* ---------------------------------------------------------------------
+   5. Home shelves
+   --------------------------------------------------------------------- */
+.sectionTitle,
+.sectionTitle-cards {
+  color: var(--nf-text) !important;
+  font-weight: 650 !important;
+  letter-spacing: .005em;
+}
+.sectionTitleTextButton .material-icons,
+.sectionTitleTextButton .sectionTitle { transition: color var(--nf-fast) var(--nf-ease), transform var(--nf-fast) var(--nf-ease); }
+.sectionTitleTextButton:hover .sectionTitle { color: var(--nf-accent) !important; }
+.sectionTitleTextButton:hover .material-icons { color: var(--nf-accent); transform: translateX(3px); }
+
+/* Jellyfin 12 leaves off-screen shelf cards unclipped, which lets the whole
+   page be dragged sideways. Clip horizontally only (vertical stays visible
+   so hover effects are not cut off). Native-scrolling rows (.scrollX) untouched. */
+.emby-scroller:not(.scrollX) { overflow-x: clip; }
+
+.emby-scrollbuttons-button {
+  background: rgb(var(--nf-surface-rgb) / .8) !important;
+  border: 1px solid var(--nf-border) !important;
+  border-radius: var(--nf-radius-pill) !important;
+}
+.emby-scrollbuttons-button:hover:not(:disabled) { color: var(--nf-accent) !important; }
+
+/* ---------------------------------------------------------------------
+   6. Cards
+   --------------------------------------------------------------------- */
+.cardBox:not(.visualCardBox) .cardPadder,
+.cardBox:not(.visualCardBox) .cardScalable,
+.cardImageContainer,
+.cardContent,
+.cardOverlayContainer,
+.blurhash-canvas {
+  border-radius: var(--nf-radius) !important;
+}
+.cardBox:not(.visualCardBox) .cardPadder { background-color: var(--nf-surface) !important; }
+
+.cardScalable {
+  overflow: hidden;
+  box-shadow: var(--nf-shadow-soft);
+  transition: transform var(--nf-fast) var(--nf-ease), box-shadow var(--nf-fast) var(--nf-ease);
+}
+.cardImageContainer { transition: transform 400ms var(--nf-ease), filter 400ms var(--nf-ease); }
+
+/* Mouse hover: lift + accent ring + slow image zoom (clipped, no layout shift) */
+@media (hover: hover) and (pointer: fine) {
+  .card-hoverable:hover .cardScalable,
+  .card:hover .cardBox:not(.visualCardBox) .cardScalable {
+    transform: translateY(-4px);
+    box-shadow: 0 0 0 2px rgb(var(--nf-accent-rgb) / .85), var(--nf-shadow);
+  }
+  .card:hover .cardImageContainer { transform: scale(1.045); filter: brightness(1.06) saturate(1.08); }
+}
+
+/* Keyboard / TV-remote focus */
+.card:focus .cardBox:not(.visualCardBox) .cardScalable,
+.card:focus .cardBox.visualCardBox {
+  border-color: var(--nf-accent) !important;
+  box-shadow: 0 0 0 3px var(--nf-accent), 0 0 32px rgb(var(--nf-accent-rgb) / .45);
+}
+
+.cardText { color: var(--nf-text); }
+.cardText-first { font-weight: 600; }
+.cardText-secondary { color: var(--nf-text-dim) !important; }
+
+/* Text drawn *inside* the image (library tiles, "Continue Watching") */
+.cardOverlayContainer { background: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / .65)) !important; }
+.innerCardFooter { background: linear-gradient(180deg, transparent, rgb(0 0 0 / .72)) !important; }
+
+/* Overlay action buttons (play / mark played / favorite / more) */
+.cardOverlayFab-primary {
+  background: rgb(var(--nf-accent-rgb) / .92) !important;
+  color: var(--nf-on-accent) !important;
+  box-shadow: 0 6px 24px rgb(0 0 0 / .45);
+}
+.cardOverlayFab-primary .cardOverlayButtonIcon,
+.cardOverlayFab-primary:hover .cardOverlayButtonIcon { color: var(--nf-on-accent) !important; background: transparent !important; }
+.cardOverlayButton:not(.cardOverlayFab-primary):hover { color: var(--nf-accent) !important; }
+
+/* Progress bar: thicker, gradient accent */
+.itemProgressBar { height: 4px !important; background: rgb(255 255 255 / .18) !important; }
+.itemProgressBarForeground {
+  background: linear-gradient(90deg, var(--nf-accent), var(--nf-accent-2)) !important;
+  border-radius: 0 var(--nf-radius-pill) var(--nf-radius-pill) 0;
+}
+
+.countIndicator,
+.playedIndicator,
+.mediaSourceIndicator,
+.fullSyncIndicator { box-shadow: 0 2px 10px rgb(0 0 0 / .5) !important; }
+
+/* List views */
+.listItem { border-radius: var(--nf-radius-sm); }
+.listItem:hover { background-color: rgb(255 255 255 / .05) !important; }
+
+/* ---------------------------------------------------------------------
+   7. Buttons
+   --------------------------------------------------------------------- */
+.button-submit,
+.emby-button.button-submit {
+  background: var(--nf-accent) !important;
+  color: var(--nf-on-accent) !important;
+  font-weight: 650;
+  border-radius: var(--nf-radius-pill) !important;
+  box-shadow: 0 6px 20px rgb(var(--nf-accent-rgb) / .28);
+  transition: transform var(--nf-fast) var(--nf-ease), filter var(--nf-fast) var(--nf-ease), box-shadow var(--nf-fast) var(--nf-ease);
+}
+.button-submit:hover { filter: brightness(1.08); box-shadow: 0 8px 28px rgb(var(--nf-accent-rgb) / .4); }
+.button-submit:active { transform: scale(.98); }
+
+.raised,
+.fab,
+a[data-role=button] {
+  border-radius: var(--nf-radius-pill) !important;
+  border: 1px solid var(--nf-border);
+}
+
+/* Library toolbar "Play All / Shuffle" group */
+.btnPlay.button-submit + .btnShuffle,
+.btnShuffle.button-submit { border-radius: var(--nf-radius-pill) !important; }
+
+.button-flat:hover { background-color: rgb(255 255 255 / .06); }
+.button-link { color: var(--nf-accent) !important; }
+
+.emby-button.show-focus:focus,
+.paper-icon-button-light.show-focus:focus {
+  box-shadow: 0 0 0 3px rgb(var(--nf-accent-rgb) / .5);
+}
+
+/* ---------------------------------------------------------------------
+   8. Forms
+   --------------------------------------------------------------------- */
+.emby-input,
+.emby-textarea,
+.emby-select-withcolor {
+  border-radius: var(--nf-radius-sm) !important;
+  border-width: 1px !important;
+  transition: border-color var(--nf-fast) var(--nf-ease), box-shadow var(--nf-fast) var(--nf-ease);
+}
+.emby-input:focus,
+.emby-textarea:focus,
+.emby-select-withcolor:focus {
+  box-shadow: 0 0 0 3px rgb(var(--nf-accent-rgb) / .22);
+}
+.emby-select-withcolor,
+.emby-select-withcolor > option { background-color: var(--nf-surface) !important; }
+.fieldDescription { color: var(--nf-text-dim) !important; }
+
+/* ---------------------------------------------------------------------
+   9. Dialogs, menus, toasts
+   --------------------------------------------------------------------- */
+.dialog,
+.actionSheet,
+.MuiMenu-paper,
+.MuiPopover-paper {
+  background-color: rgb(var(--nf-surface-rgb) / .94) !important;
+  border: 1px solid var(--nf-border);
+  border-radius: var(--nf-radius) !important;
+  box-shadow: var(--nf-shadow) !important;
+  -webkit-backdrop-filter: blur(var(--nf-blur));
+  backdrop-filter: blur(var(--nf-blur));
+}
+.dialog.dialog-fullscreen,
+.dialog.dialog-fullscreen-lowres { border-radius: 0 !important; border: 0; }
+.formDialogHeader:not(.formDialogHeader-clear),
+.formDialogFooter:not(.formDialogFooter-clear) { background-color: transparent !important; }
+.formDialogHeader:not(.formDialogHeader-clear) { border-bottom: 1px solid var(--nf-border); }
+.formDialogFooter:not(.formDialogFooter-clear) { border-top: 1px solid var(--nf-border); }
+.actionSheetMenuItem:hover { background-color: rgb(255 255 255 / .06) !important; }
+.toast { border-radius: var(--nf-radius) !important; border: 1px solid var(--nf-border); }
+.paperList,
+.visualCardBox,
+.collapseContent { background-color: var(--nf-surface) !important; }
+
+/* ---------------------------------------------------------------------
+   10. Item detail page (the "hero")
+   --------------------------------------------------------------------- */
+.itemBackdrop { position: relative; }
+.itemBackdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgb(var(--nf-bg-rgb) / .55) 0%, transparent 45%),
+    linear-gradient(0deg, var(--nf-bg) 0%, rgb(var(--nf-bg-rgb) / .4) 30%, transparent 60%);
+}
+
+.detailRibbon {
+  background: linear-gradient(180deg, transparent, rgb(var(--nf-bg-rgb) / .55)) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.itemName,
+.detailPagePrimaryContainer h1,
+.detailPagePrimaryContainer h3.itemName {
+  color: var(--nf-text) !important;
+  font-weight: 750 !important;
+  letter-spacing: -.01em;
+  text-shadow: 0 2px 18px rgb(0 0 0 / .5);
+}
+.itemMiscInfo,
+.itemMiscInfo .mediaInfoItem { color: var(--nf-text-dim); }
+.mediaInfoText,
+.mediaInfoOfficialRating {
+  border-radius: 4px;
+  border-color: var(--nf-border-strong) !important;
+}
+.starIcon { color: var(--nf-accent) !important; }
+.overview, .detail-clamp-text { color: rgb(var(--nf-text-rgb) / .86); line-height: 1.55; }
+.tagline { color: var(--nf-text) !important; font-style: italic; opacity: .9; }
+
+/* Round action buttons: Play is the hero CTA */
+.mainDetailButtons .detailButton {
+  border-radius: var(--nf-radius-pill) !important;
+  transition: transform var(--nf-fast) var(--nf-ease), background-color var(--nf-fast) var(--nf-ease);
+}
+.mainDetailButtons .detailButton:hover { background-color: rgb(255 255 255 / .1); transform: translateY(-1px); }
+.mainDetailButtons .btnPlay,
+.mainDetailButtons .btnResume,
+.mainDetailButtons .btnReplay {
+  background: var(--nf-accent) !important;
+  color: var(--nf-on-accent) !important;
+  box-shadow: 0 6px 22px rgb(var(--nf-accent-rgb) / .35);
+}
+.mainDetailButtons .btnPlay:hover,
+.mainDetailButtons .btnResume:hover,
+.mainDetailButtons .btnReplay:hover { background: var(--nf-accent) !important; filter: brightness(1.08); }
+.mainDetailButtons .btnPlay + .btnReplay:not(.hide) { background: rgb(255 255 255 / .1) !important; color: var(--nf-text) !important; box-shadow: none; }
+
+.detailImageContainer .card .cardScalable { box-shadow: var(--nf-shadow); }
+.itemDetailsGroup .label { color: var(--nf-text-dim); }
+.itemGenres a, .itemExternalLinks a, .itemTags a { color: var(--nf-text) !important; }
+.itemGenres a:hover, .itemExternalLinks a:hover, .itemTags a:hover { color: var(--nf-accent) !important; }
+
+/* ---------------------------------------------------------------------
+   11. Login / user selection
+   --------------------------------------------------------------------- */
+.manualLoginForm,
+.visualLoginForm .cardBox.visualCardBox {
+  border-radius: var(--nf-radius) !important;
+}
+#loginPage .manualLoginForm {
+  background: rgb(var(--nf-surface-rgb) / .7);
+  border: 1px solid var(--nf-border);
+  padding: 1.5em 2em 2em;
+  box-shadow: var(--nf-shadow);
+  -webkit-backdrop-filter: blur(var(--nf-blur));
+  backdrop-filter: blur(var(--nf-blur));
+}
+#loginPage .visualLoginForm .cardImageContainer { border-radius: 50% !important; }
+#loginPage .visualLoginForm .cardScalable { border-radius: 50% !important; }
+
+/* ---------------------------------------------------------------------
+   12. Video player OSD
+   --------------------------------------------------------------------- */
+.videoOsdBottom {
+  background: linear-gradient(0deg, rgb(0 0 0 / .85) 0%, rgb(0 0 0 / .45) 60%, transparent 100%) !important;
+}
+.osdHeader,
+.skinHeader.osdHeader {
+  background: linear-gradient(180deg, rgb(0 0 0 / .7), transparent) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 0;
+  box-shadow: none;
+}
+.osdTitle, .osdTextContainer { color: var(--nf-text); }
+.osdControls .paper-icon-button-light:hover { color: var(--nf-accent) !important; }
+
+/* Seek / volume sliders */
+.mdl-slider-background-lower,
+.emby-slider-background-lower { background-color: var(--nf-accent) !important; }
+.mdl-slider-background-upper { background-color: rgb(255 255 255 / .22) !important; }
+.mdl-slider::-webkit-slider-thumb { background-color: var(--nf-accent) !important; }
+.mdl-slider::-moz-range-thumb { background-color: var(--nf-accent) !important; }
+.sliderBubble {
+  background: rgb(var(--nf-surface-rgb) / .95) !important;
+  border: 1px solid var(--nf-border);
+  border-radius: var(--nf-radius-sm);
+}
+.upNextDialog { border-radius: var(--nf-radius); }
+
+/* Now-playing bar (music) */
+.nowPlayingBar {
+  background: rgb(var(--nf-surface-rgb) / .9) !important;
+  border-top: 1px solid var(--nf-border);
+  -webkit-backdrop-filter: blur(var(--nf-blur));
+  backdrop-filter: blur(var(--nf-blur));
+}
+
+/* ---------------------------------------------------------------------
+   13. Alphabet picker, scrollbars, misc
+   --------------------------------------------------------------------- */
+.alphaPickerButton-selected { color: var(--nf-accent) !important; }
+.alphaPicker { border-radius: var(--nf-radius-pill); }
+
+* { scrollbar-color: rgb(var(--nf-accent-rgb) / .45) transparent; }
+::-webkit-scrollbar-track-piece { background-color: transparent !important; }
+::-webkit-scrollbar-track { box-shadow: none !important; }
+::-webkit-scrollbar-thumb:horizontal,
+::-webkit-scrollbar-thumb:vertical {
+  background: rgb(var(--nf-accent-rgb) / .45) !important;
+  border-radius: var(--nf-radius-pill) !important;
+}
+
+.defaultCardBackground1 { background-color: rgb(var(--nf-accent-rgb) / .35) !important; }
+.defaultCardBackground2 { background-color: rgb(var(--nf-accent-2-rgb) / .35) !important; }
+.defaultCardBackground3 { background-color: rgb(var(--nf-glow-1-rgb) / .35) !important; }
+.defaultCardBackground4 { background-color: rgb(var(--nf-glow-2-rgb) / .35) !important; }
+.defaultCardBackground5 { background-color: var(--nf-surface) !important; }
+
+.infoBanner { border-radius: var(--nf-radius) !important; }
+.progressring-spiner { border-color: var(--nf-accent) !important; }
+
+/* TV layout: blur is expensive on TV browsers, keep it crisp */
+.layout-tv .skinHeader-withBackground,
+.layout-tv .mainDrawer,
+.layout-tv .dialog,
+.layout-tv .actionSheet {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.layout-tv .card:focus .cardImageContainer { filter: brightness(1.08); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cardScalable,
+  .cardImageContainer,
+  .button-submit,
+  .skinHeader,
+  .mainDetailButtons .detailButton { transition: none !important; }
+  .card:hover .cardImageContainer { transform: none !important; }
+}

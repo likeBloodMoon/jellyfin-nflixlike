@@ -1,0 +1,13 @@
+/* Orchid — pink + lavender on deep plum. */
+:root {
+  --nf-accent: #e879f9;
+  --nf-accent-dark: #c04fd6;
+  --nf-accent-2: #a78bfa;
+  --nf-on-accent: #1a0420;
+  --nf-bg: #0c0710;
+  --nf-surface: #1a1020;
+  --nf-text: #fbf4fd;
+  --nf-text-dim: #b9a9c2;
+  --nf-glow-1: #a21caf;
+  --nf-glow-2: #7c3aed;
+}

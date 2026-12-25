@@ -1,0 +1,13 @@
+/* CineStream — cyan + violet on deep navy. The original NFlixLike look. */
+:root {
+  --nf-accent: #22d3ee;
+  --nf-accent-dark: #0e9fb8;
+  --nf-accent-2: #7c5cff;
+  --nf-on-accent: #031318;
+  --nf-bg: #070912;
+  --nf-surface: #111726;
+  --nf-text: #f2f5fa;
+  --nf-text-dim: #aab4c8;
+  --nf-glow-1: #7c5cff;
+  --nf-glow-2: #22d3ee;
+}

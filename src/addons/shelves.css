@@ -1,0 +1,23 @@
+/* NFlixLike add-on: Streaming-app shelves
+   Desktop (mouse) only. Cards "pop" over their neighbours on hover,
+   rows get room so the pop is not clipped, and the row edges fade.
+   Load AFTER a skin. */
+@media (hover: hover) and (pointer: fine) {
+  .layout-desktop .homeSectionsContainer .emby-scroller {
+    padding-top: 1.6em !important;
+    padding-bottom: 1.6em !important;
+    margin-top: -1.2em !important;
+    margin-bottom: -1.2em !important;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 4.5em), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 4.5em), transparent 100%);
+  }
+  .layout-desktop .homeSectionsContainer .card { transition: z-index 0s 200ms; }
+  .layout-desktop .homeSectionsContainer .card:hover { z-index: 5; transition-delay: 0s; position: relative; }
+  .layout-desktop .homeSectionsContainer .card:hover .cardBox:not(.visualCardBox) .cardScalable {
+    transform: scale(1.08) !important;
+  }
+  .layout-desktop .homeSectionsContainer .card:hover .cardImageContainer { transform: none !important; }
+  /* Edge cards grow inward so they are never clipped by the row */
+  .layout-desktop .homeSectionsContainer .card:first-child .cardScalable { transform-origin: left center; }
+  .layout-desktop .homeSectionsContainer .card:last-child .cardScalable { transform-origin: right center; }
+}

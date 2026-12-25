@@ -1,0 +1,19 @@
+/* NFlixLike for Jellyfin — add-on no-blur — v1.0.0
+   https://github.com/likeBloodMoon/jellyfin-nflixlike
+   Paste into Dashboard → Branding → Custom CSS (or Settings → Display → Custom CSS). */
+
+/* NFlixLike add-on: Performance mode
+   Turns off blur/glass effects and heavy shadows. Use on smart TVs,
+   streaming sticks and older phones if scrolling feels sluggish. */
+*,
+*::before,
+*::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.skinHeader-withBackground,
+.skinHeader-blurred { background-color: var(--nf-bg, #101010) !important; }
+.dialog, .actionSheet, .MuiMenu-paper, .MuiPopover-paper,
+.mainDrawer { background-color: var(--nf-surface, #202020) !important; }
+.cardScalable { box-shadow: none !important; }
+.card:hover .cardImageContainer { transform: none !important; filter: none !important; }
